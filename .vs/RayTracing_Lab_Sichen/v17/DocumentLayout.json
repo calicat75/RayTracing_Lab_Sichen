@@ -1,0 +1,90 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Unity\\RayTracing_Lab_Sichen\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{7E7043E0-A7D6-9885-886D-51D8B9F42DEE}|Assembly-CSharp.csproj|C:\\Unity\\RayTracing_Lab_Sichen\\assets\\scripts\\raytracingmaster.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{7E7043E0-A7D6-9885-886D-51D8B9F42DEE}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\raytracingmaster.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7E7043E0-A7D6-9885-886D-51D8B9F42DEE}|Assembly-CSharp.csproj|c:\\unity\\raytracing_lab_sichen\\assets\\shaders\\raytracing.compute||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{7E7043E0-A7D6-9885-886D-51D8B9F42DEE}|Assembly-CSharp.csproj|solutionrelative:assets\\shaders\\raytracing.compute||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7E7043E0-A7D6-9885-886D-51D8B9F42DEE}|Assembly-CSharp.csproj|C:\\Unity\\RayTracing_Lab_Sichen\\assets\\scripts\\raytracingmaterial.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{7E7043E0-A7D6-9885-886D-51D8B9F42DEE}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\raytracingmaterial.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7E7043E0-A7D6-9885-886D-51D8B9F42DEE}|Assembly-CSharp.csproj|C:\\Unity\\RayTracing_Lab_Sichen\\assets\\scripts\\raytracingsphere.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{7E7043E0-A7D6-9885-886D-51D8B9F42DEE}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\raytracingsphere.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "RayTracing.compute",
+              "DocumentMoniker": "C:\\Unity\\RayTracing_Lab_Sichen\\Assets\\Shaders\\RayTracing.compute",
+              "RelativeDocumentMoniker": "Assets\\Shaders\\RayTracing.compute",
+              "ToolTip": "C:\\Unity\\RayTracing_Lab_Sichen\\Assets\\Shaders\\RayTracing.compute",
+              "RelativeToolTip": "Assets\\Shaders\\RayTracing.compute",
+              "ViewState": "AgIAAJMAAAAAAAAAAAAAAJUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002777|",
+              "WhenOpened": "2026-12-01T15:08:55.111Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "RayTracingMaster.cs",
+              "DocumentMoniker": "C:\\Unity\\RayTracing_Lab_Sichen\\Assets\\Scripts\\RayTracingMaster.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\RayTracingMaster.cs",
+              "ToolTip": "C:\\Unity\\RayTracing_Lab_Sichen\\Assets\\Scripts\\RayTracingMaster.cs",
+              "RelativeToolTip": "Assets\\Scripts\\RayTracingMaster.cs",
+              "ViewState": "AgIAAPsAAAAAAAAAAAAmwBMBAAA0AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-29T21:23:47.382Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "RayTracingMaterial.cs",
+              "DocumentMoniker": "C:\\Unity\\RayTracing_Lab_Sichen\\Assets\\Scripts\\RayTracingMaterial.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\RayTracingMaterial.cs",
+              "ToolTip": "C:\\Unity\\RayTracing_Lab_Sichen\\Assets\\Scripts\\RayTracingMaterial.cs",
+              "RelativeToolTip": "Assets\\Scripts\\RayTracingMaterial.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-29T21:21:13.621Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "RayTracingSphere.cs",
+              "DocumentMoniker": "C:\\Unity\\RayTracing_Lab_Sichen\\Assets\\Scripts\\RayTracingSphere.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\RayTracingSphere.cs",
+              "ToolTip": "C:\\Unity\\RayTracing_Lab_Sichen\\Assets\\Scripts\\RayTracingSphere.cs",
+              "RelativeToolTip": "Assets\\Scripts\\RayTracingSphere.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAlAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-29T21:20:34.958Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

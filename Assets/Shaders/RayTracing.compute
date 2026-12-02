@@ -1,0 +1,483 @@
+#pragma kernel CSMain
+
+struct SphereData
+{
+    float4 centerRadius;
+    float4 colorAlbedo;
+    float4 specularData;
+};
+
+struct TriangleData
+{
+    float4 a;
+    float4 b;
+    float4 c;
+    float4 albedo;
+};
+
+struct HitInfo
+{
+    float distance;
+    float3 position;
+    float3 normal;
+    float3 color;
+    
+    float3 barycentric;
+
+    float albedo;
+    float specular;
+    int isTriangle;
+
+    int hit;
+};
+
+StructuredBuffer<SphereData> _Spheres;
+StructuredBuffer<TriangleData> _Triangles;
+
+RWTexture2D<float4> Result;
+
+TextureCube<float4> _SkyboxTexture;
+SamplerState sampler_SkyboxTexture;
+
+int _SphereCount;
+int _TriangleCount;
+int _MaxBounces;
+int _HasSkybox;
+
+// Отображение треугольной сетки
+int _ShowWireframe;
+
+// Толщина линий треугольников
+float _WireframeWidth;
+
+// Цвет рёбер
+float3 _WireframeColor;
+
+float3 _CameraPosition;
+float3 _CameraForward;
+float3 _CameraRight;
+float3 _CameraUp;
+
+float _TanHalfFov;
+float _Aspect;
+
+float3 _LightDirection;
+float3 _LightColor;
+float _LightIntensity;
+float _Ambient;
+
+float3 GetSkyColor(float3 direction)
+{
+    if (_HasSkybox == 1)
+    {
+        return _SkyboxTexture.SampleLevel(
+            sampler_SkyboxTexture,
+            direction,
+            0
+        ).rgb;
+    }
+
+    float t = saturate(direction.y * 0.5 + 0.5);
+
+    return lerp(
+        float3(0.12, 0.16, 0.23),
+        float3(0.35, 0.60, 0.90),
+        t
+    );
+}
+
+bool IntersectSphere(
+    float3 origin,
+    float3 direction,
+    SphereData sphere,
+    out float distance
+)
+{
+    float3 oc = origin - sphere.centerRadius.xyz;
+
+    float radius = sphere.centerRadius.w;
+
+    float a = dot(direction, direction);
+    float b = dot(oc, direction);
+    float c = dot(oc, oc) - radius * radius;
+
+    float discriminant = b * b - a * c;
+
+    if (discriminant < 0)
+    {
+        distance = 0;
+        return false;
+    }
+
+    float root = sqrt(discriminant);
+
+    float t1 = (-b - root) / a;
+    float t2 = (-b + root) / a;
+
+    distance = t1 > 0.001 ? t1 : t2;
+
+    return distance > 0.001;
+}
+
+
+
+bool IntersectTriangle(
+    float3 origin,
+    float3 direction,
+    float3 v0,
+    float3 v1,
+    float3 v2,
+    out float distance,
+    out float3 normal,
+    out float3 barycentric
+)
+{
+    float3 edge1 = v1 - v0;
+    float3 edge2 = v2 - v0;
+
+    float3 p = cross(direction, edge2);
+
+    float determinant = dot(edge1, p);
+
+    distance = 0.0;
+    normal = float3(0, 0, 0);
+    barycentric = float3(0, 0, 0);
+
+    if (abs(determinant) < 0.000001)
+    {
+        return false;
+    }
+
+    float inverseDet = 1.0 / determinant;
+
+    float3 tvec = origin - v0;
+
+    float u = dot(tvec, p) * inverseDet;
+
+    if (u < 0.0 || u > 1.0)
+    {
+        return false;
+    }
+
+    float3 q = cross(tvec, edge1);
+
+    float v = dot(direction, q) * inverseDet;
+
+    if (v < 0.0 || u + v > 1.0)
+    {
+        return false;
+    }
+
+    distance = dot(edge2, q) * inverseDet;
+
+    if (distance <= 0.001)
+    {
+        return false;
+    }
+
+    // Вычисляем барицентрические координаты
+    float w = 1.0 - u - v;
+
+    barycentric = float3(w, u, v);
+
+    // Геометрическая нормаль треугольника
+    normal = normalize(cross(edge1, edge2));
+
+    return true;
+}
+
+HitInfo FindClosestHit(
+    float3 origin,
+    float3 direction
+)
+{
+    HitInfo hit;
+
+    hit.distance = 1e20;
+    hit.position = 0;
+    hit.normal = 0;
+    hit.color = 0;
+    hit.barycentric = 0;
+    hit.albedo = 1;
+    hit.specular = 0;
+    hit.isTriangle = 0;
+    hit.hit = 0;
+
+    for (int i = 0; i < _SphereCount; i++)
+    {
+        float distance;
+
+        if (IntersectSphere(
+            origin,
+            direction,
+            _Spheres[i],
+            distance
+        ))
+        {
+            if (distance < hit.distance)
+            {
+                hit.distance = distance;
+
+                hit.position =
+                    origin + direction * distance;
+
+                hit.normal = normalize(
+                    hit.position -
+                    _Spheres[i].centerRadius.xyz
+                );
+
+                hit.color =
+                    _Spheres[i].colorAlbedo.rgb;
+
+                hit.albedo =
+                    _Spheres[i].colorAlbedo.a;
+
+                hit.specular =
+                    _Spheres[i].specularData.x;
+
+                hit.hit = 1;
+            }
+        }
+    }
+
+    
+    for (int j = 0; j < _TriangleCount; j++)
+    {
+        float distance;
+        float3 normal;
+        float3 barycentric;
+
+        if (IntersectTriangle(
+        origin,
+        direction,
+        _Triangles[j].a.xyz,
+        _Triangles[j].b.xyz,
+        _Triangles[j].c.xyz,
+        distance,
+        normal,
+        barycentric
+    ))
+        {
+            if (distance < hit.distance)
+            {
+                hit.distance = distance;
+
+                hit.position =
+                origin + direction * distance;
+
+                hit.normal = normal;
+
+                hit.color =
+                _Triangles[j].albedo.rgb;
+
+                hit.albedo = _Triangles[j].albedo.rgb;
+                hit.specular = _Triangles[j].albedo.a;
+
+            // Сохраняем координаты точки
+                hit.barycentric = barycentric;
+
+            // Помечаем, что это треугольник
+                hit.isTriangle = 1;
+
+                hit.hit = 1;
+            }
+        }
+    }
+
+    return hit;
+}
+
+bool IsShadowed(
+    float3 origin,
+    float3 direction
+)
+{
+    for (int i = 0; i < _SphereCount; i++)
+    {
+        float distance;
+
+        if (IntersectSphere(
+            origin,
+            direction,
+            _Spheres[i],
+            distance
+        ))
+        {
+            return true;
+        }
+    }
+
+    for (int j = 0; j < _TriangleCount; j++)
+    {
+        float distance;
+        float3 normal;
+        float3 barycentric;
+
+        if (IntersectTriangle(
+    origin,
+    direction,
+    _Triangles[j].a.xyz,
+    _Triangles[j].b.xyz,
+    _Triangles[j].c.xyz,
+    distance,
+    normal,
+    barycentric
+))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+float3 TraceRay(
+    float3 origin,
+    float3 direction
+)
+{
+    float3 radiance = 0;
+    float3 throughput = 1;
+
+    for (int bounce = 0; bounce < _MaxBounces; bounce++)
+    {
+        HitInfo hit = FindClosestHit(origin, direction);
+
+        if (hit.hit == 0)
+        {
+            radiance += throughput * GetSkyColor(direction);
+            break;
+        }
+
+        float3 normal = normalize(hit.normal);
+
+        if (dot(normal, direction) > 0)
+        {
+            normal = -normal;
+        }
+
+        float3 toLight = normalize(-_LightDirection);
+
+        float diffuse = max(dot(normal, toLight), 0);
+
+        bool shadowed = false;
+
+        if (diffuse > 0)
+        {
+            shadowed = IsShadowed(
+                hit.position + normal * 0.002,
+                toLight
+            );
+        }
+
+        float3 directLight = _Ambient.xxx;
+
+        if (!shadowed)
+        {
+            directLight +=
+                _LightColor *
+                _LightIntensity *
+                diffuse;
+        }
+
+        float3 diffuseColor =
+            hit.color *
+            hit.albedo *
+            directLight;
+
+        float3 finalSurfaceColor = diffuseColor;
+
+        // Wireframe
+        if (_ShowWireframe == 1 && hit.isTriangle == 1)
+        {
+            float edgeDistance = min(
+                hit.barycentric.x,
+                min(
+                    hit.barycentric.y,
+                    hit.barycentric.z
+                )
+            );
+
+            float edgeMask = 1.0 - smoothstep(
+                _WireframeWidth * 0.5,
+                _WireframeWidth,
+                edgeDistance
+            );
+
+            finalSurfaceColor = lerp(
+                diffuseColor,
+                _WireframeColor,
+                edgeMask
+            );
+        }
+
+        float specular = saturate(hit.specular);
+
+        // Диффузная составляющая
+        radiance +=
+            throughput *
+            finalSurfaceColor *
+            (1.0 - specular);
+
+        // Если отражений нет, завершаем трассировку
+        if (specular <= 0.001 || bounce == _MaxBounces - 1)
+        {
+            break;
+        }
+
+        // Уменьшаем интенсивность следующего луча
+        throughput *= specular;
+
+        // Рассчитываем направление отражения
+        direction = normalize(
+            reflect(direction, normal)
+        );
+
+        // Смещаем начало луча от поверхности
+        origin = hit.position + normal * 0.002;
+    }
+
+    return radiance;
+}
+
+[numthreads(8, 8, 1)]
+void CSMain(uint3 id : SV_DispatchThreadID)
+{
+    uint width;
+    uint height;
+
+    Result.GetDimensions(width, height);
+
+    if (id.x >= width || id.y >= height)
+    {
+        return;
+    }
+
+    float2 uv =
+        (float2(id.xy) + 0.5) /
+        float2(width, height);
+
+    //uv.y = 1.0 - uv.y;
+
+    float2 screenPosition = uv * 2.0 - 1.0;
+
+    float3 direction = normalize(
+        _CameraForward +
+        _CameraRight *
+        screenPosition.x *
+        _Aspect *
+        _TanHalfFov +
+        _CameraUp *
+        screenPosition.y *
+        _TanHalfFov
+    );
+
+    float3 color = TraceRay(
+        _CameraPosition,
+        direction
+    );
+
+    color = max(color, 0);
+
+    Result[id.xy] = float4(color, 1);
+}
